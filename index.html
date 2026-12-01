@@ -31,7 +31,7 @@
     }
   }
   </script>
-  <script src="theme.js"></script>
+  <script src="theme.js?v=2"></script>
   <style>
     :root {
       color-scheme: light;
@@ -80,7 +80,7 @@
     nav { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.95rem; }
     a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
     a:hover { text-decoration-thickness: 2px; }
-    a:focus-visible, .theme-select:focus-visible, .theme-location:focus-visible {
+    a:focus-visible, .theme-select:focus-visible {
       outline: 2px solid var(--link);
       outline-offset: 5px;
     }
@@ -102,17 +102,6 @@
       color: var(--page-text);
       font: inherit;
     }
-    .theme-location {
-      padding: 4px 0;
-      border: 0;
-      background: transparent;
-      color: var(--link);
-      font: inherit;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
-    .theme-location:disabled { cursor: wait; }
     section { margin-top: 38px; scroll-margin-top: 24px; }
     h2 { margin: 0 0 10px; font-size: 1.12rem; font-weight: 650; }
     p { margin: 0 0 14px; }
@@ -154,7 +143,6 @@
             <option value="dark">Dark</option>
           </select>
         </label>
-        <button id="theme-location" class="theme-location" type="button" hidden>Use my location</button>
         <span id="theme-status" role="status"></span>
       </div>
     </header>

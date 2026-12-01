@@ -12,8 +12,6 @@
   let mode = readMode();
   let browserZone = null;
   let zoneLocation = null;
-  let visitorLocation = null;
-  let locationStatus = "";
   let controls;
 
   function readMode() {
@@ -63,70 +61,33 @@
   }
 
   function refreshTheme() {
-    if (mode === "auto") {
+    const automatic = mode === "auto";
+    if (automatic) {
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (timeZone !== browserZone) {
         browserZone = timeZone;
         zoneLocation = representativeLocation(timeZone);
-        visitorLocation = null;
       }
-      const location = visitorLocation || zoneLocation;
-      const light = location ? isDaylight(Date.now(), location) : !deviceTheme.matches;
+      const light = zoneLocation ? isDaylight(Date.now(), zoneLocation) : !deviceTheme.matches;
       root.dataset.theme = light ? "light" : "dark";
     } else {
       root.dataset.theme = mode;
     }
-    if (controls) refreshControls();
-  }
 
-  function refreshControls() {
-    const { picker, button, status } = controls;
-    const automatic = mode === "auto";
-    picker.value = mode;
-    button.hidden = !automatic || !navigator.geolocation;
-    button.disabled = locationStatus === "pending";
-    status.hidden = !automatic;
-
-    const action = visitorLocation ? "Use time zone" : "Use my location";
-    if (button.textContent !== action) button.textContent = action;
-
-    let message = "Using device appearance.";
-    if (zoneLocation) message = `Sun times near ${zoneLocation.city}.`;
-    if (visitorLocation) message = "Sun times at your location.";
-    if (locationStatus === "unavailable") message = `Location unavailable. ${message}`;
-    if (locationStatus === "pending") message = "Getting your location…";
-    if (status.textContent !== message) status.textContent = message;
-  }
-
-  function toggleLocation() {
-    if (visitorLocation) {
-      visitorLocation = null;
-      refreshTheme();
-      return;
+    if (controls) {
+      const { picker, status } = controls;
+      picker.value = mode;
+      status.hidden = !automatic;
+      const message = zoneLocation ? `Sun times near ${zoneLocation.city}.` : "Using device appearance.";
+      if (status.textContent !== message) status.textContent = message;
     }
-
-    locationStatus = "pending";
-    refreshControls();
-    navigator.geolocation.getCurrentPosition(
-      ({ coords: { latitude, longitude } }) => {
-        visitorLocation = { latitude, longitude };
-        locationStatus = "";
-        refreshTheme();
-      },
-      () => {
-        locationStatus = "unavailable";
-        refreshTheme();
-      },
-      { timeout: 10_000, maximumAge: 300_000 },
-    );
   }
 
   function attachControls() {
     const settings = document.getElementById("theme-settings");
     const picker = document.getElementById("theme-mode");
-    const button = document.getElementById("theme-location");
     const status = document.getElementById("theme-status");
-    controls = { picker, button, status };
+    controls = { picker, status };
 
     picker.addEventListener("change", () => {
       mode = picker.value;
@@ -137,7 +98,6 @@
       }
       refreshTheme();
     });
-    button.addEventListener("click", toggleLocation);
     refreshTheme();
     settings.hidden = false;
   }
