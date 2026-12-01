@@ -31,14 +31,35 @@
     }
   }
   </script>
+  <script src="theme.js"></script>
   <style>
-    :root { color-scheme: light; }
+    :root {
+      color-scheme: light;
+      --page-background: #fff;
+      --page-text: #222;
+      --muted-text: #555;
+      --link: #175b80;
+      --rule: #ddd;
+      --control-border: #878787;
+      background: var(--page-background);
+    }
+    @media screen {
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page-background: #15181c;
+        --page-text: #e4e7eb;
+        --muted-text: #b4bdc9;
+        --link: #8cc8ee;
+        --rule: #373e48;
+        --control-border: #687587;
+      }
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #fff; color: #222; font: 17px/1.75 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--page-background); color: var(--page-text); font: 17px/1.75 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .page { width: min(100%, 820px); margin: 0 auto; padding: 64px 24px 36px; }
-    header { padding-bottom: 28px; border-bottom: 1px solid #ddd; }
+    header { padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
     h1 { margin: 0; font: 500 clamp(2.4rem, 7vw, 3.4rem)/1.15 Georgia, "Times New Roman", serif; letter-spacing: -0.035em; }
-    .subtitle { color: #555; margin: 14px 0 18px; }
+    .subtitle { color: var(--muted-text); margin: 14px 0 18px; }
     /* Photo and name layout */
     .profile-header {
       display: flex;
@@ -57,17 +78,49 @@
       flex-shrink: 0;
     }
     nav { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.95rem; }
-    a { color: #175b80; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
     a:hover { text-decoration-thickness: 2px; }
-    a:focus-visible { outline: 2px solid #175b80; outline-offset: 5px; }
+    a:focus-visible, .theme-select:focus-visible, .theme-location:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 5px;
+    }
+    .theme-settings:not([hidden]) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      margin-top: 16px;
+      color: var(--muted-text);
+      font-size: 0.875rem;
+    }
+    .theme-picker { display: flex; align-items: center; gap: 8px; }
+    .theme-select {
+      padding: 4px 8px;
+      border: 1px solid var(--control-border);
+      border-radius: 6px;
+      background: var(--page-background);
+      color: var(--page-text);
+      font: inherit;
+    }
+    .theme-location {
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--link);
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .theme-location:disabled { cursor: wait; }
     section { margin-top: 38px; scroll-margin-top: 24px; }
     h2 { margin: 0 0 10px; font-size: 1.12rem; font-weight: 650; }
     p { margin: 0 0 14px; }
-    footer { margin-top: 54px; padding-top: 18px; border-top: 1px solid #ddd; color: #555; font-size: 0.85rem; }
-    .skip-link { position: absolute; top: -100px; left: 16px; padding: 8px 14px; background: #fff; }
+    footer { margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted-text); font-size: 0.85rem; }
+    .skip-link { position: absolute; top: -100px; left: 16px; padding: 8px 14px; background: var(--page-background); }
     .skip-link:focus { top: 12px; }
     @media (max-width: 480px) { .page { padding-top: 40px; } .profile-header { flex-direction: column; } }
-    @media print { .page { padding: 0; } nav, .skip-link { display: none; } }
+    @media print { .page { padding: 0; } nav, .skip-link, .theme-settings:not([hidden]) { display: none; } }
   </style>
 </head>
 <body>
@@ -91,6 +144,18 @@
           src="photo.jpg"
           alt="Portrait of Jaehyun Woo"
         >
+      </div>
+      <div id="theme-settings" class="theme-settings" hidden>
+        <label class="theme-picker">
+          Theme
+          <select id="theme-mode" class="theme-select">
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <button id="theme-location" class="theme-location" type="button" hidden>Use my location</button>
+        <span id="theme-status" role="status"></span>
       </div>
     </header>
 
